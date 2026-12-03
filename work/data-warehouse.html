@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud data warehouse and pipelines: Tashif Bashir</title>
+<meta name="description" content="A three-layer BigQuery warehouse that joins CRM leads, phone calls, orders, ad spend and spreadsheets, fed by unattended syncs that run from every minute to once a day.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0b">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=25">
+<script src="../assets/site.js?v=25" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Tashif Bashir, home"><img src="../assets/avatar.webp" alt="" width="192" height="192"></a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><span></span></button>
+    <nav class="nav" aria-label="Main">
+      <a href="../index.html">Home</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#work" aria-current="page">Work</a>
+      <a href="../ai-agents.html">AI agents</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article>
+  <header class="case-head">
+    <div class="wrap">
+      <p class="crumb"><a href="../index.html#work">Selected work</a><span class="crumb__n"><b>02</b> / 08</span></p>
+      <h1>Cloud data warehouse and pipelines</h1>
+      <p class="lede">A three-layer BigQuery warehouse that joins CRM leads, phone calls, orders, ad spend and spreadsheets, fed by unattended syncs that run from every minute to once a day.</p>
+      <dl class="spec">
+        <dt>Status</dt><dd>Live, and extended continuously since May 2026</dd>
+        <dt>Runs</dt><dd>Calls every minute, CRM about every 30 minutes, Google Ads 8 times a day, ERP daily</dd>
+        <dt>Used by</dt><dd>Every board and app in this portfolio, plus ad-hoc analysis</dd>
+      </dl>
+    </div>
+  </header>
+  <div class="case-body">
+    <div class="wrap">
+      <div class="prose">
+        <h2>The problem</h2>
+        <p>The business ran on systems that didn’t talk to each other: a SaaS CRM, a cloud phone system, an inventory and ERP system, three ad platforms (later four) and a set of hand-kept spreadsheets. A question as basic as “which channel gives us the cheapest appointments?” meant exporting from several places and joining by hand.</p>
+        <h2>What I built</h2>
+        <ul>
+          <li>A layered (medallion) warehouse in BigQuery: raw copies stored exactly as they arrived, one cleaned and typed model per source, and joined business tables with the metrics already calculated. Models, tests and shared macros live in dbt.</li>
+          <li>Python ingestion with dlt for the CRM’s JSON-RPC API, the phone system’s call-record API and the ERP’s REST API; direct pipelines for the Google Ads, Meta and Bing APIs; and a Microsoft Graph reader, with delegated sign-in only, for workbooks kept in OneDrive.</li>
+          <li>Every job runs unattended under systemd timers on a Linux cloud VM, on a cadence matched to the source: calls every minute, CRM about every 30 minutes, Google Ads 8 times a day, the ERP daily.</li>
+          <li>One phone-number normaliser, implemented identically in Python and SQL and tested against 20+ UK formats, so records join across systems. Test records are excluded everywhere.</li>
+          <li>When the business changed phone provider mid-year, I spliced call history across both systems so reports run straight through the switch.</li>
+          <li>A 16-month Search Console backfill of about 3 million rows, stitched to the native daily export.</li>
+        </ul>
+        <h2>Result</h2>
+        <ul>
+          <li>Leads, calls, appointments, sales and spend now join in plain SQL, and every board and app reads from one place.</li>
+          <li>Calls reach the wallboards within about 90 seconds of hang-up.</li>
+          <li>Cost: I traced a rising bill to a per-query minimum multiplied by a frequent refresh timer, split the schedule and batched small reads. The projected monthly bill fell by roughly 75–90%. Later I removed a 2.5 TiB-a-day re-query from a calendar job.</li>
+          <li>Resilience: when a lapsed payment card dropped the project into a read-only sandbox, I replayed the blocked writes and added a budget alarm. After two jobs hung overnight, I specified a start timeout so a hung run can’t block its own timer.</li>
+          <li>A security review of the VM found no compromise (key-only SSH, internal services bound to localhost) and produced a short hardening list.</li>
+        </ul>
+        <h2>Stack</h2>
+        <ul class="stack">
+          <li>BigQuery</li>
+          <li>SQL</li>
+          <li>dbt</li>
+          <li>Python</li>
+          <li>dlt</li>
+          <li>pandera</li>
+          <li>Microsoft Graph</li>
+          <li>Linux</li>
+          <li>systemd</li>
+          <li>GitHub Actions</li>
+        </ul>
+      </div>
+      <aside class="case-aside">
+        <figure class="diagram">
+    <svg viewBox="0 0 360 510" width="360" height="510" role="img" aria-labelledby="dw-title dw-desc">
+      <title id="dw-title">Warehouse data flow</title>
+      <desc id="dw-desc">Sources sync on their own cadence into raw tables, then cleaned models, then joined business tables, which feed the wallboards, the apps and analysis.</desc>
+      <defs><marker id="dw-h" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="d-head-hot" d="M0,0 L10,5 L0,10 z"/></marker><marker id="dw-c" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="d-head-cool" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="d-box" x="20" y="10" width="320" height="128" rx="6"/>
+      <text class="d-t" x="180" y="35" text-anchor="middle">Sources, by sync cadence</text>
+      <text class="d-s" x="180" y="53" text-anchor="middle">CRM: about every 30 min</text>
+      <text class="d-s" x="180" y="71" text-anchor="middle">Phone system: every minute</text>
+      <text class="d-s" x="180" y="89" text-anchor="middle">ERP and stock: daily</text>
+      <text class="d-s" x="180" y="107" text-anchor="middle">Ad platforms: up to 8× a day</text>
+      <text class="d-s" x="180" y="125" text-anchor="middle">Spreadsheets: hourly</text>
+      <polyline class="d-flow" points="180,138 180,182" marker-end="url(#dw-h)"/>
+      <text class="d-l" x="190" y="165" text-anchor="start">Python and dlt jobs</text>
+      <rect class="d-box" x="60" y="182" width="240" height="56" rx="6"/>
+      <text class="d-t" x="180" y="207" text-anchor="middle">Raw</text>
+      <text class="d-s" x="180" y="225" text-anchor="middle">stored exactly as it arrived</text>
+      <polyline class="d-flow" points="180,238 180,272" marker-end="url(#dw-h)"/>
+      <text class="d-l" x="190" y="259" text-anchor="start">dbt</text>
+      <rect class="d-box" x="60" y="272" width="240" height="56" rx="6"/>
+      <text class="d-t" x="180" y="297" text-anchor="middle">Cleaned</text>
+      <text class="d-s" x="180" y="315" text-anchor="middle">one typed model per source</text>
+      <polyline class="d-flow" points="180,328 180,362" marker-end="url(#dw-h)"/>
+      <text class="d-l" x="190" y="349" text-anchor="start">dbt, with tests</text>
+      <rect class="d-box d-box--key" x="60" y="362" width="240" height="56" rx="6"/>
+      <text class="d-t" x="180" y="387" text-anchor="middle">Business tables</text>
+      <text class="d-s" x="180" y="405" text-anchor="middle">joined, metrics calculated</text>
+      <polyline class="d-flow" points="180,418 180,438"/>
+      <polyline class="d-flow" points="63,438 297,438"/>
+      <polyline class="d-flow" points="63,438 63,460" marker-end="url(#dw-h)"/>
+      <polyline class="d-flow" points="180,438 180,460" marker-end="url(#dw-h)"/>
+      <polyline class="d-flow" points="297,438 297,460" marker-end="url(#dw-h)"/>
+      <rect class="d-box d-box--hot" x="10" y="460" width="106" height="40" rx="6"/>
+      <text class="d-t" x="63" y="485" text-anchor="middle">Wallboards</text>
+      <rect class="d-box d-box--hot" x="127" y="460" width="106" height="40" rx="6"/>
+      <text class="d-t" x="180" y="485" text-anchor="middle">Apps</text>
+      <rect class="d-box d-box--hot" x="244" y="460" width="106" height="40" rx="6"/>
+      <text class="d-t" x="297" y="485" text-anchor="middle">Analysis</text>
+    </svg>
+          <figcaption>Generic view of the warehouse. Each source syncs on its own cadence into raw tables; boards and reports read the business tables.</figcaption>
+        </figure>
+      </aside>
+    </div>
+  </div>
+  <div class="wrap">
+    <nav class="pager" aria-label="More case studies">
+      <a href="field-quoting-app.html"><small>Previous</small><strong>Field sales quoting app, Android and web</strong></a>
+      <a href="live-wallboards.html"><small>Next</small><strong>Live wallboards for the call centre and sales floor</strong></a>
+    </nav>
+  </div>
+</article>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="wrap">
+    <h2 class="footer-title">Let’s connect.</h2>
+    <ul class="social">
+      <li><a href="https://www.linkedin.com/in/t-bashir/" aria-label="Tashif Bashir on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a></li>
+      <li><a href="https://github.com/Tashif-Bashir" aria-label="Tashif Bashir on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+    </ul>
+    <p class="colophon">No cookies, trackers or analytics. &copy; 2026 Tashif Bashir.</p>
+  </div>
+</footer>
+</body>
+</html>

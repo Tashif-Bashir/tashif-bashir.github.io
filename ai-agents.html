@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI agents in practice: Tashif Bashir</title>
+<meta name="description" content="How Tashif Bashir approaches AI agents: orchestration and delegation, tool scoping, guardrails and approval gates, memory and context, verification, and cost.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0b">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css?v=25">
+<script src="assets/site.js?v=25" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Tashif Bashir, home"><img src="assets/avatar.webp" alt="" width="192" height="192"></a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><span></span></button>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#skills">Skills</a>
+      <a href="index.html#work">Work</a>
+      <a href="ai-agents.html" aria-current="page">AI agents</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article>
+  <header class="case-head">
+    <div class="wrap">
+      <h1>AI agents in practice</h1>
+      <p class="lede">I design and run multi-agent workflows and hold them to the same standard as any production system: clear roles, least privilege, a person approving anything irreversible, and evidence over claims. These are the principles I work to.</p>
+    </div>
+  </header>
+  <div class="case-body">
+    <div class="wrap">
+      <div class="prose">
+        <h2>Orchestration and delegation</h2>
+        <p>One orchestrating agent plans, writes briefs and reviews; role-scoped agents execute. The split that matters is by role and by blast radius, not by task.</p>
+        <ul>
+          <li><strong>Roles, not tasks.</strong> Agents shaped like jobs that exist in a real tech team (data engineer, analyst, full-stack developer, QA, release, SRE, a read-only security reviewer) have remits that stretch to new work. Task-shaped agents only ever cover past work.</li>
+          <li><strong>The orchestrator decides the method; agents execute it.</strong> A brief is self-sufficient: what to read first, the exact data, acceptance criteria with expected numbers, and what is out of scope. Agents start with an empty context, so anything missing from the brief or their standing rules doesn’t exist for them.</li>
+          <li><strong>A stop clause in every role.</strong> If reality contradicts the brief (a column is missing, a total doesn’t match, a step fails twice), stop and report. Never improvise. A defective brief gets fixed and re-run once; a defect in reality is debugging and stays with the orchestrator; a business ruling goes to a person.</li>
+          <li><strong>Fixed hand-offs.</strong> Reports are short and structured, capped at about 150 words: what changed, an acceptance-check table, the files touched, what QA should look at, and anything that smelled wrong.</li>
+          <li><strong>Know what not to delegate.</strong> Live debugging can’t be cut into briefs, because each probe decides the next one. Small edits made while a person watches the result keep their tempo by staying with the orchestrator.</li>
+          <li><strong>Change course by stopping, not by messaging.</strong> A well-guarded agent may treat an unexpected mid-task instruction as prompt injection, which is the right instinct. Stop it and re-brief from scratch. Build briefs also forbid agents from launching sub-agents of their own.</li>
+        </ul>
+        <h2>Tools and integrations</h2>
+        <p>Agents are only as safe as the tools they hold.</p>
+        <ul>
+          <li><strong>Least privilege per role.</strong> Tools connect through MCP and are scoped per agent: only QA gets a browser, a design role gets the design canvas and no shell, research roles get search and fetch.</li>
+          <li><strong>Deterministic work belongs in code.</strong> Structured sources such as APIs and exports go into ingestion jobs with tests. Agents are for work that is genuinely unstructured, such as open-web research.</li>
+          <li><strong>Budget metered tools in the brief.</strong> Some tools bill per page fetched rather than per call, so one deep-research run can exhaust a month’s allowance. Briefs carry an explicit call budget.</li>
+          <li><strong>Expect tools to fail to attach.</strong> An agent must report “not run” rather than produce a result it couldn’t have checked.</li>
+        </ul>
+        <h2>Guardrails and approval gates</h2>
+        <p>Rules in a prompt are requests. Guardrails have to be enforced outside the model.</p>
+        <ul>
+          <li><strong>Irreversible actions stay with a person.</strong> Production deploys, alias moves, permission changes, deletes and writes to third-party systems of record are prepared and verified by agents and approved by a human.</li>
+          <li><strong>A pre-tool-use guard denies dangerous commands outright:</strong> pushes and commits, production deploys, DROP and DELETE, permission changes, recursive deletes, service stops and CRM writes. It is tested against lists of commands that must be denied and must be allowed, and false positives go through an approved path instead of loosening the guard.</li>
+          <li><strong>Deploying is its own narrow permission.</strong> The agent that can deploy can only deploy previews, and it is never the agent that wrote the code.</li>
+          <li><strong>Smoke tests never write production data.</strong> Reject paths are tested freely; accept paths stop at validation, and any unavoidable test record uses a reserved prefix that every report excludes.</li>
+          <li><strong>Incidents become rules.</strong> An agent once ended every Python process on a machine by image name, so process kills are now PID-targeted only.</li>
+        </ul>
+        <h2>Memory and context</h2>
+        <p>Context is temporary; files are permanent.</p>
+        <ul>
+          <li><strong>Three tiers.</strong> The orchestrator holds the narrative, agents hold disposable depth, and files hold permanent knowledge: role handbooks, project instructions and dated memory notes.</li>
+          <li><strong>Delegation protects context.</strong> An agent can read tens of thousands of tokens of raw output and hand back a few hundred words, so the orchestrator’s context stays on the decisions.</li>
+          <li><strong>Write the trap down once.</strong> Memory notes record facts and rulings with the date, the reason and how to apply them, so nothing learned is re-derived. A data trap that bit three times in one session became one line in a shared rules file loaded into every data role.</li>
+          <li><strong>Checkpoint before you need to.</strong> Memory is written at fixed bands of context use, with a final sweep before compaction, because nothing can be saved during compaction itself.</li>
+        </ul>
+        <h2>Verification</h2>
+        <p>An agent checking its own work declares victory.</p>
+        <ul>
+          <li><strong>QA is a different agent from the author,</strong> and it works from evidence: screenshots at the target device sizes, row counts and diffs, not a summary.</li>
+          <li><strong>Acceptance numbers are computed independently</strong> of the agent that did the work, because summaries lose information at every hand-off.</li>
+          <li><strong>Performance and existing behaviour are release gates.</strong> A rewrite that silently drops a cache fails review even when it looks right.</li>
+          <li><strong>Check provenance.</strong> Act only on findings that answer a question you actually asked.</li>
+        </ul>
+        <h2>Cost and model tiers</h2>
+        <p>Choose models by the cost of being wrong, not by prestige.</p>
+        <ul>
+          <li><strong>Match the model to the risk.</strong> A small, fast model for mechanical work such as search, formatting and simple checks; a mid-tier model as the default for builds and analysis; a frontier model for planning, architecture and live debugging, escalated per task rather than left running.</li>
+          <li><strong>The orchestrator’s own tool calls are the expensive ones.</strong> It plans, briefs and reviews; builds, data pulls and verification go to cheaper agents, and raw tool output stays out of its context.</li>
+          <li><strong>The same multiplier thinking applies to the systems agents touch.</strong> A warehouse that bills a minimum per query, multiplied by a refresh timer, is where a bill grows.</li>
+        </ul>
+      </div>
+      <aside class="case-aside">
+        <figure class="diagram">
+    <svg viewBox="0 0 360 480" width="360" height="480" role="img" aria-labelledby="ag-title ag-desc">
+      <title id="ag-title">Delegation with gates</title>
+      <desc id="ag-desc">An orchestrator writes briefs for role-scoped agents. Their work goes to an independent QA agent, then a human approval gate, before production. Stop reports and failed checks return to the orchestrator.</desc>
+      <defs><marker id="ag-h" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="d-head-hot" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ag-c" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="d-head-cool" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="d-box d-box--key" x="70" y="10" width="220" height="56" rx="6"/>
+      <text class="d-t" x="180" y="35" text-anchor="middle">Orchestrator</text>
+      <text class="d-s" x="180" y="53" text-anchor="middle">plans, briefs, reviews</text>
+      <polyline class="d-flow" points="180,66 180,96"/>
+      <text class="d-l" x="190" y="85" text-anchor="start">written brief</text>
+      <polyline class="d-flow" points="70,96 290,96"/>
+      <polyline class="d-flow" points="70,96 70,116" marker-end="url(#ag-h)"/>
+      <polyline class="d-flow" points="180,96 180,116" marker-end="url(#ag-h)"/>
+      <polyline class="d-flow" points="290,96 290,116" marker-end="url(#ag-h)"/>
+      <rect class="d-box" x="20" y="116" width="100" height="74" rx="6"/>
+      <text class="d-t" x="70" y="141" text-anchor="middle">Data</text>
+      <text class="d-s" x="70" y="159" text-anchor="middle">engineer</text>
+      <text class="d-s" x="70" y="177" text-anchor="middle">analyst</text>
+      <rect class="d-box" x="130" y="116" width="100" height="74" rx="6"/>
+      <text class="d-t" x="180" y="141" text-anchor="middle">Product</text>
+      <text class="d-s" x="180" y="159" text-anchor="middle">full-stack</text>
+      <text class="d-s" x="180" y="177" text-anchor="middle">design</text>
+      <rect class="d-box" x="240" y="116" width="100" height="74" rx="6"/>
+      <text class="d-t" x="290" y="141" text-anchor="middle">Platform</text>
+      <text class="d-s" x="290" y="159" text-anchor="middle">SRE</text>
+      <text class="d-s" x="290" y="177" text-anchor="middle">security</text>
+      <polyline class="d-flow" points="70,190 70,210"/>
+      <polyline class="d-flow" points="180,190 180,210"/>
+      <polyline class="d-flow" points="290,190 290,210"/>
+      <polyline class="d-flow" points="70,210 290,210"/>
+      <polyline class="d-flow" points="180,210 180,246" marker-end="url(#ag-h)"/>
+      <text class="d-l" x="190" y="231" text-anchor="start">short report</text>
+      <rect class="d-box" x="70" y="246" width="220" height="56" rx="6"/>
+      <text class="d-t" x="180" y="271" text-anchor="middle">Independent QA</text>
+      <text class="d-s" x="180" y="289" text-anchor="middle">evidence, not claims</text>
+      <polyline class="d-flow" points="180,302 180,338" marker-end="url(#ag-h)"/>
+      <rect class="d-box d-box--hot" x="70" y="338" width="220" height="56" rx="6"/>
+      <text class="d-t" x="180" y="363" text-anchor="middle">Human approval</text>
+      <text class="d-s" x="180" y="381" text-anchor="middle">deploys, deletes, writes</text>
+      <polyline class="d-flow" points="180,394 180,430" marker-end="url(#ag-h)"/>
+      <rect class="d-box" x="70" y="430" width="220" height="40" rx="6"/>
+      <text class="d-t" x="180" y="455" text-anchor="middle">Production</text>
+      <polyline class="d-ret" points="290,274 352,274 352,38 290,38" marker-end="url(#ag-c)"/>
+    </svg>
+          <figcaption>Work flows down through review and a human gate. The dashed line carries stop reports and failed checks back to the orchestrator.</figcaption>
+        </figure>
+      </aside>
+    </div>
+  </div>
+</article>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="wrap">
+    <h2 class="footer-title">Let’s connect.</h2>
+    <ul class="social">
+      <li><a href="https://www.linkedin.com/in/t-bashir/" aria-label="Tashif Bashir on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a></li>
+      <li><a href="https://github.com/Tashif-Bashir" aria-label="Tashif Bashir on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+    </ul>
+    <p class="colophon">No cookies, trackers or analytics. &copy; 2026 Tashif Bashir.</p>
+  </div>
+</footer>
+</body>
+</html>
